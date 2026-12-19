@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      ASR_DEVICE: cpu
+      ASR_COMPUTE: int8
+      OLLAMA_URL: http://ollama:11434
+      PUBLIC_ORIGIN: https://${SUNBUL_DOMAIN}
+      SECURE_COOKIE: "1"
+      TRUSTED_PROXY_IPS: "*"
+    volumes:
+      - sunbul-data:/app/data
+    restart: unless-stopped
+    depends_on: [ollama]
+    networks: [internal]
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+    networks: [internal]
+  caddy:
+    image: caddy:2
+    environment:
+      SUNBUL_DOMAIN: ${SUNBUL_DOMAIN}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [internal]
+    restart: unless-stopped
+networks:
+  internal:
+volumes:
+  sunbul-data:
+  ollama-data:
+  caddy-data:

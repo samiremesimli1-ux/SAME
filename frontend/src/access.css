@@ -1,0 +1,190 @@
+/* Shared field states, including compound search fields. */
+:root{--field-line:#879bb4;--field-bg:#fff;--field-text:#102d51;--hint:#60738b;--focus:#1264b5;--ring:#207ad526}
+html[data-theme=dark]{--field-line:#607b99;--field-bg:#0b1c32;--field-text:#eef6ff;--hint:#a2b8d0;--focus:#76c8ff;--ring:#60baff33}
+html body #root :is(input:not([type=hidden],[type=radio],[type=checkbox],[type=file]),select,textarea,.search,.folder-form input[type=file]){
+ border:1px solid var(--field-line);background-color:var(--field-bg);color:var(--field-text);
+ transition:border-color .18s,box-shadow .18s
+}
+html body #root :is(input,textarea)::placeholder{color:var(--hint);opacity:1}
+html body #root :is(input,select,textarea,.search):hover{border-color:var(--focus)}
+html body #root :is(input,textarea,select):focus,html body #root .search:focus-within,.dropzone:focus-within{
+ border-color:var(--focus);box-shadow:0 0 0 3px var(--ring);outline:0
+}
+html body #root .search input:not([type=hidden]){border:0;box-shadow:none;background:transparent;outline:0}
+html body .auth-page{min-height:100dvh;grid-template-columns:46% 54%;background:#f0f6fe}
+html .auth-page .auth-side{
+ position:relative;isolation:isolate;background:radial-gradient(ellipse at 70% 80%,#1c609e,transparent 65%),linear-gradient(145deg,#071f42,#0b3c77);
+ padding:clamp(28px,5vh,64px) clamp(30px,5vw,94px);gap:28px
+}
+.auth-side:before{content:"";position:absolute;inset:0;background:radial-gradient(#cbe8ff45 1px,transparent 1px) 0 0/21px 21px;mask-image:linear-gradient(145deg,transparent 24%,black);z-index:-1}
+.auth-side:after{content:"";position:absolute;inset:auto -30% -50% 0;border-radius:50%;aspect-ratio:1;border:1px solid #8dcaff32;box-shadow:0 0 0 70px #9aceff08,0 0 0 140px #9aceff06;z-index:-1}
+.auth-side .welcome-copy h1{color:white;font-size:clamp(38px,5.45vw,88px);letter-spacing:-.045em;line-height:1.09}
+.welcome-copy em{color:#ffda91;font:italic 1.12em Georgia,serif}
+.auth-side .welcome-copy p{max-width:390px;color:#d6ebff;line-height:1.6;margin-top:14px}
+.campus{width:100%;align-self:center;max-width:500px}
+.campus .academy{display:block;width:100%;max-width:none;max-height:34vh}
+.audio-ribbon{display:flex;align-items:center;justify-content:center;height:30px;gap:4px}
+.audio-ribbon i{width:3px;border-radius:3px;background:#81cfff}
+.audio-ribbon i:nth-child(n+16):nth-child(-n+26){background:#ffd481}
+html .auth-page .auth-main{padding:20px clamp(24px,4vw,80px) 32px;gap:16px;min-width:0;background:radial-gradient(ellipse at 100% 0%,#dfefff,transparent 55%)}
+html[data-theme=dark] .auth-page .auth-main{background:radial-gradient(ellipse at 100% 0%,#132e50,#09162a 70%)}
+html #root .auth-page .auth-top{align-items:center;gap:10px;background:transparent}
+html .auth-main .auth-form{
+ width:100%;max-width:464px;gap:18px;background:white;padding:clamp(24px,3vw,42px);
+ border:1px solid var(--border);border-radius:24px;box-shadow:0 22px 60px #123b6a12,0 3px 8px #123b6a05
+}
+html[data-theme=dark] .auth-main .auth-form{background:#11243c}
+.auth-main .auth-form.signup{gap:13px;padding-block:24px}
+.auth-form h2{color:var(--deep);line-height:1.1;letter-spacing:-1px}
+.auth-form>p{margin-top:-9px;font-size:14px}
+.auth-field{display:grid;gap:7px;min-width:0}
+.auth-field>div{position:relative;display:flex;align-items:center}
+.auth-field>div>svg{position:absolute;left:15px;color:var(--hint);pointer-events:none}
+.auth-field>div:focus-within>svg{color:var(--focus)}
+.auth-field input{height:46px;padding:10px 44px;border-radius:11px;min-width:0;font-size:15px}
+.auth-field .reveal{position:absolute;right:4px;display:grid;place-items:center;color:var(--hint);background:transparent;border:0;border-radius:8px;width:38px;height:38px}
+.auth-field .reveal:hover{background:var(--ring);color:var(--focus)}
+html #root .auth-main .role-picker button{background:var(--field-bg);color:var(--field-text);border:1px solid var(--field-line);padding:10px 5px;gap:6px}
+html #root .auth-main .role-picker button:is(.selected,:hover){color:var(--focus);background:var(--ring);border-color:var(--focus)}
+html .auth-form .primary{min-height:48px;box-shadow:0 6px 14px #125ca928}
+html .auth-form .text-btn{color:var(--focus);background:transparent;border:0;font-size:14px}
+.auth-form .text-btn:hover{text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ .auth-page .welcome-copy,.auth-form .auth-field,.auth-form .role-picker{animation:appear .42s both}
+ .auth-field+.auth-field{animation-delay:60ms}
+ .audio-ribbon i{animation:wave 1.65s ease-in-out infinite}
+ .campus .academy{animation:campusRise .9s ease-out both}
+ .auth-form .primary svg{transition:transform .22s}
+ .auth-form .primary:hover svg{transform:translateX(4px)}
+ @keyframes campusRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:820px){
+ html body .auth-page{display:block}
+ html .auth-page .auth-side{padding:22px 24px 32px;min-height:0;gap:17px}
+ .auth-side .welcome-copy h1{font-size:clamp(26px,6.8vw,42px)}
+ .auth-side .welcome-copy p{display:none}
+ .campus{position:absolute;bottom:18px;right:10px;width:40%;max-width:220px}
+ .campus .audio-ribbon{display:none}
+ html .auth-page .auth-main{min-height:calc(100dvh - 170px);padding:12px 16px 26px;gap:12px}
+ html .auth-main .auth-form{margin:0 auto;gap:15px;padding:24px 20px}
+ .auth-field input{font-size:16px}
+ .auth-form h2{font-size:29px}
+}
+
+/* Academic palette and motion */
+html:root{--green:#084b78;--deep:#093654;--yellow:#edb55e;--border:#d5dfe6;--focus:#095584;--muted:#52677a}
+html:not([data-theme=dark]) body,html:not([data-theme=dark]) .auth-page{background:#f4f6f8;color:#142e43}
+html body #root *,html body #root *::before,html body #root *::after{animation:none!important}
+/* Keep pointer targets stationary, including at their edges. */
+html #root :is(.primary,.hero-btn,.stat,.brand .same-symbol,button:active),
+html #root :is(.sidebar button,.auth-form .primary) svg{transform:none}
+@media (prefers-reduced-motion:no-preference){
+ html body #root :is(button,a,summary,.stat,tbody tr,tbody td,.dropzone,.quick-upload){
+  transition:background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out
+ }
+ html #root .stat:hover{border-color:var(--field-line)}
+ html #root .text-btn{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .18s ease-out}
+ html #root .text-btn:hover{text-decoration-color:currentColor}
+}
+
+.detail-head .save-lecture{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ min-height:44px;padding:10px 17px;border-radius:8px;font-size:14px;font-weight:600;
+ background:var(--field-bg);color:var(--field-text);border:1px solid var(--field-line);cursor:pointer
+}
+.detail-head .save-lecture:hover{border-color:var(--focus);box-shadow:0 2px 7px #08355420}
+.detail-head .save-lecture[aria-pressed=true]{background:#084b78;border-color:#084b78;color:#fff}
+.detail-head .save-lecture[aria-pressed=true] svg{color:#ffcf78}
+.detail-head .save-lecture[aria-pressed=true]:hover{background:#073b60}
+.detail-head .save-lecture:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.detail-head .save-lecture:disabled{opacity:.72;cursor:wait}
+/* Shared surfaces and typography */
+html:root{
+ --canvas:#f5f7f8;--surface:#fff;--soft:#e8f0f4;--accent:#38667f;--hover:#305a71;
+ --deep:#233949;--green:#35637b;--muted:#596e7c;--border:#dfe6ea;
+ --field-text:var(--deep);--field-line:#bdcbd3;--focus:#45758e;--hint:#697d89;--on-accent:#fff
+}
+html:root[data-theme=dark]{
+ --canvas:#303944;--surface:#394450;--soft:#465665;--accent:#add0da;--hover:#c2dde5;
+ --deep:#f0f3f5;--green:#b8dce7;--muted:#c5cfd7;--border:#52606e;--on-accent:#233945;
+ --field-bg:#323d49;--field-line:#71808e;--field-text:var(--deep);--hint:#bcc9d2;--focus:#a7d3e1;--ring:#b2deed26
+}
+html:root,html body,html body #root :is(.auth-page,.app-shell,.main,.content){background:var(--canvas);color:var(--deep)}
+html #root :is(.sidebar,.header,.card,.stat,.reading article,.table-wrap,table,td,.auth-form,.tabs,.tabs button,.secondary,.theme-switch,.lang,.export summary,.export div,.visual,.syllabus-box){
+ background:var(--surface);color:var(--deep);border-color:var(--border);box-shadow:none
+}
+html #root :is(h1,h2,h3,h4,.lecture-title strong,.header-user strong,.stat strong,.brand,.empty){color:var(--deep)}
+html #root :is(small,.muted,.stat p,.empty p,.header-user small,.caption){color:var(--muted)}
+html #root :is(.card,.stat,.reading article){border-radius:15px;box-shadow:0 2px 5px #1e364804}
+html #root :is(.sidebar nav button,.logout,.subtle,.secondary,.primary,.auth-field input,.save-lecture){border-radius:10px;box-shadow:none}
+html #root .sidebar{border-right:1px solid var(--border);gap:34px;padding:24px 16px}
+html #root .brand{gap:10px;padding:0 10px;align-items:center}
+html #root .brand strong{font-size:21px;letter-spacing:2.2px;font-weight:650;line-height:1}
+html #root .same-symbol{filter:none}
+html #root .sidebar :is(nav button,.logout){color:var(--muted);padding:13px 15px;font-weight:500}
+html #root .sidebar nav{gap:6px}
+html #root .sidebar :is(nav button.active,nav button:hover,.logout:hover),
+html #root :is(.avatar,.stat .stat-icon,.doc-icon,.formula,th,.subject-block summary,.secondary:hover,.tabs button.active,.time-switch button[aria-pressed=true],.export a:hover,.subtle:hover,.reading article header button,.reading article header span,.notice:not(.error)){
+ background:var(--soft);color:var(--green);box-shadow:none
+}
+html #root .sidebar nav button.active{font-weight:650}
+html #root :is(.subtle,.text-btn,.export a,.eyebrow,.icon-btn){color:var(--green)}
+html #root :is(.primary,.save-lecture[aria-pressed=true]){background:var(--accent);color:var(--on-accent);font-weight:600;min-height:42px;border-color:transparent}
+html #root :is(.primary,.save-lecture[aria-pressed=true]):hover{background:var(--hover)}
+html[data-theme=dark] #root .save-lecture[aria-pressed=true] svg{color:var(--on-accent)}
+html #root .stat:nth-child(2) .stat-icon,html #root .status.ready{background:#e7f2ef;color:#326e60}
+html[data-theme=dark] #root :is(.stat:nth-child(2) .stat-icon,.status.ready){background:#405957;color:#c2e8da}
+html #root tbody tr:hover td{background:color-mix(in srgb,var(--soft) 64%,var(--surface));color:var(--deep)}
+html #root .header{height:68px}
+html #root .content{max-width:1260px}
+.overview-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:8px 0}
+.overview-heading>div{flex:1 1 310px;overflow-wrap:anywhere}
+.overview-heading h1{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.7px;font-weight:650;margin:0}
+.overview-heading p{font-size:15px;color:var(--muted);margin:8px 0 0}
+.student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+html #root .stat strong{font-weight:600;font-variant-numeric:tabular-nums}
+html #root .stat p{font-size:13px}
+html #root .stat-icon{border-radius:12px}
+html body #root .auth-page{display:block}
+html body #root .auth-page .auth-main{min-height:100dvh;background:none;max-width:1280px;margin:auto;padding:18px clamp(16px,4vw,54px) 58px}
+html body #root .auth-main .auth-form{margin:auto;max-width:424px;border:1px solid var(--border);border-radius:20px;box-shadow:0 12px 36px #223e520b;gap:20px}
+html #root .auth-form .brand{padding:0;justify-content:center}
+html #root .auth-form h2{text-align:center;font-size:24px;letter-spacing:-.5px;font-weight:600;margin:2px 0 6px}
+html #root .auth-field label{color:var(--deep);font-weight:500}
+html #root .auth-form .primary{min-height:46px}
+html #root .auth-form .text-btn{font-weight:600}
+@media(max-width:520px){
+ html #root .stat{align-items:flex-start;flex-direction:column}
+ html #root .stat p{font-size:12px}
+ html #root .overview-heading .primary{width:100%}
+ html #root .auth-form{padding:26px 22px}
+}
+.profile{width:100%;max-width:810px;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.profile header,.profile-title{display:flex;align-items:center;gap:16px}
+.profile header{background:var(--soft);padding:clamp(20px,4vw,34px)}
+html #root .profile .avatar{width:60px;height:60px;flex:none;font-size:20px;background:var(--surface)}
+.profile h1,.profile h2{margin:0;letter-spacing:-.4px}
+.profile h1{font-size:24px;margin-bottom:4px}
+.profile header span,.profile dt{font-size:14px;color:var(--muted)}
+.profile-body{padding:clamp(18px,3vw,32px)}
+.profile-title{justify-content:space-between;flex-wrap:wrap}
+.profile h2{font-size:19px}
+.profile dl{margin:20px 0 0}
+.profile dl>div{display:grid;grid-template-columns:32% 1fr;gap:8px;align-items:center;border-top:1px solid var(--border);padding:17px 0}
+.profile dd{margin:0;font-size:15px;font-weight:500;min-width:0}
+.profile input{width:100%;padding:10px 12px;border-radius:8px}
+.profile .actions{margin-top:10px}
+.profile [role=status]{color:var(--green);margin-bottom:0}
+@media(max-width:560px){.profile dl>div{grid-template-columns:1fr}.profile h1{font-size:20px}}
+html[data-theme=dark] #root :is(.dropzone,.markdown pre,.markdown code,.score-circle>div,.time-switch,.progress,.role-picker,.review-row){
+ background:var(--field-bg);color:var(--deep);border-color:var(--border)
+}
+html[data-theme=dark] #root .dropzone{border-color:var(--field-line)}
+html[data-theme=dark] #root .dropzone:hover{background:var(--soft);border-color:var(--focus)}
+html[data-theme=dark] #root :is(.dropzone,.reading,.quick-upload,.criterion) :is(p,strong,summary){color:var(--deep)}
+html[data-theme=dark] #root :is(.chip,.status:not(.ready,.failed),.empty-icon){background:var(--soft);color:var(--green)}
+html[data-theme=dark] #root .progress>div{background:var(--accent)}
+html #root .header-user{background:transparent}
+html #root .profile header .avatar{background:var(--surface)}
+html #root .profile dd{font-variant-numeric:tabular-nums}
+html #root input[type=file]::file-selector-button{background:var(--soft);color:var(--deep);border:1px solid var(--border);border-radius:6px;padding:5px 9px;margin-right:8px;cursor:pointer}

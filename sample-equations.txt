@@ -1,0 +1,13 @@
+SAME
+Fizika
+
+Düsturlar
+Məsafə Sₓ və sürət v₀ ilə göstərilir.
+
+Sₓ = (3/4) x²
+
+∫₀¹√(x) dx = 2/3
+
+v⃗ = v⃗₀ + a⃗t
+
+X = (0, 20; 15, 25)

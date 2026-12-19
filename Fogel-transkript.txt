@@ -1,0 +1,150 @@
+﻿RİYAZİ ANALİZ
+Fogel aproksimasiyası və optimallaşdırma üsulları
+
+00:00   Minimal dəyər üsulu ilə daşıma planının qurulması
+
+Hər addımda hələ boş olan xanalar arasından ən aşağı tarifli xananı seçirik. Qonşu xanaların yerləşməsi seçimə təsir etmir. Qalan tariflər 2, 3, 4, 5 və 7-dir. Ən kiçik tarif 2 olduğuna görə ikinci sətrin birinci sütunundan başlayırıq.
+
+20 vahid ehtiyatdan 15-i artıq paylanıb. Qalan ehtiyat 20 − 15 = 5 vahiddir. Tələb 10 vahid olsa da, yalnız 5 vahid göndərə bilərik. Xanaya 5 yazırıq və ehtiyatı tükənmiş sətri sonrakı hesablamadan çıxarırıq.
+
+Tarifi 3 olan xananın yerləşdiyi sütunun tələbi əvvəlki addımda 15 vahidlə ödənib. Buna görə həmin xananı keçirik. Qalan 4 və 5 tariflərindən 4-ü seçirik. Ehtiyat 30, tələb 25 vahid olduğundan xanaya 25 yazırıq. Qalan 30 − 25 = 5 vahid ehtiyatı tarifi 5 olan son xanaya ayırırıq. Bununla qalan 5 vahid tələb də ödənir.
+
+Alınan daşıma planı X* = (5, 0, 25, 5, 15, 0) şəklindədir. Ümumi xərci hesablamaq üçün hər tariflə həmin xanaya ayrılmış yükün miqdarını vurub nəticələri toplayırıq.
+
+Z = 5 × 5 + 4 × 25 + 5 × 2 + 15 × 1 = 150.
+
+150 alınan plan üzrə məqsəd funksiyasının qiymətidir. Təkcə bu hesablamaya əsasən planın optimal olduğunu söyləmək olmaz. Dərsdə optimal həllin axtarışı üçün Fogel üsulu da qeyd olunur.
+
+
+02:46   Açıq nəqliyyat məsələsinin balanslaşdırılması
+
+Ümumi tələb və ehtiyat bir-birinə bərabər olmadıqda nəqliyyat məsələsi açıq olur. Bu hal minimal dəyər, şimal-qərb bucağı və Fogel üsullarının hər birində yarana bilər. Həllə başlamazdan əvvəl cədvəli balanslaşdırmaq lazımdır.
+
+Nümunədə A₁ və A₂ məntəqələrinin ümumi ehtiyatı 20 + 10 = 30 vahiddir. B₁, B₂ və B₃ məntəqələrinin ümumi tələbi isə 5 + 18 + 17 = 40 vahiddir. Tələb ehtiyatı 40 − 30 = 10 vahid üstələyir. Buna görə cədvələ 10 vahid ehtiyatı olan fiktiv təchizat məntəqəsi əlavə edirik.
+
+Əks halda, məsələn, ehtiyat 40, tələb 23 vahid olarsa, artıq qalan 40 − 23 = 17 vahid üçün fiktiv tələb məntəqəsi yaradırıq. Hər iki halda fiktiv məntəqəyə aid bütün tariflər sıfıra bərabərdir.
+
+Tələb və ehtiyat bərabərləşdikdən sonra məsələni adi qaydada minimal dəyər üsulu ilə həll edirik.
+
+Əvvəlcə sıfır tarifli xanalardan birini seçirik. Eyni tarifə malik bir neçə xana varsa, onlardan istənilən birindən başlamaq olar. Hər addımdan sonra qalan ehtiyatı və tələbi yeniləyirik. Fiktiv məntəqəyə aid paylama bitəndən sonra qalan xanalardan ən aşağı tariflisini seçir və prosesi davam etdiririk.
+
+
+06:06   Fogel aproksimasiyası üçün tarif fərqlərinin hesablanması
+
+Minimal dəyər üsulunda birbaşa ən ucuz xananı axtarırdıq. Fogel üsulunda isə əvvəlcə hansı sətir və ya sütun üzrə seçim etməyin daha vacib olduğunu müəyyənləşdiririk. Bunun üçün cədvəlin sağına bir sütun, aşağısına bir sətir əlavə edirik. Hər sətir və sütunun qarşısına oradakı ən aşağı iki tarifin fərqini yazırıq.
+
+Birinci sətirdə tariflər 2, 3, 4 və 1-dir. İki ən kiçik tarif 1 və 2 olduğuna görə fərq 2 − 1 = 1 alınır. Birinci sütunda 2, 2 və 4 tarifləri var. Ən aşağı tarif iki dəfə təkrarlandığı üçün fərq 2 − 2 = 0 olur. Burada 4 − 2 hesablasaydıq, eyni qiymətə mövcud olan ikinci seçimi nəzərə almamış olardıq.
+
+İkinci sətirdə 2, 1, 5 və 2 tarifləri üçün fərq 2 − 1 = 1-dir. İki ədəd 2-nin olması bu dəfə sıfır fərq vermir, çünki həmin sətirdə daha aşağı tarif, yəni 1 var. Üçüncü sətirdəki 4, 2, 3 və 1 üçün də fərq 1-dir. Sütunları eyni qaydada ayrıca hesablayırıq. Məsələn, 3, 1 və 2 olan sütunda 2 − 1 = 1 alınır.
+
+Cədvəldə üç sətir və dörd sütun olduğundan sətirlər üzrə üç, sütunlar üzrə dörd fərq yazılır. Sonrakı addımlara aid işarələri və yük miqdarlarını bu ilkin hesablamaya daxil etmirik.
+
+
+12:30   Fərqlərdən istifadə edərək yükün paylanması
+
+İndi hesabladığımız fərqləri bir-biri ilə müqayisə edirik. Ən böyük fərq hansı sətir və ya sütuna aiddirsə, onun daxilində ən aşağı tarifli xananı seçirik. Nümunədə ən böyük fərq 1-dir və bir neçə yerdə alınır. Buna görə eyni fərqə malik variantlardan birini seçmək mümkündür.
+
+Seçilmiş sütunda tələb 25, uyğun sətirdə ehtiyat 40 vahiddir. Daşınacaq yük min(40, 25) = 25 vahid olur. Tələb tam ödənildiyindən həmin sütunu sonrakı hesablamadan çıxarırıq. Sətirdə 40 − 25 = 15 vahid ehtiyat qalır.
+
+Növbəti addımda yalnız açıq xanalara baxırıq. Sütunun çıxarılması sətirdəki ən ucuz iki seçimi dəyişə bilər. Buna görə əvvəlki fərqləri avtomatik köçürmürük. Cədvəldə hansı fərqin işarələnməsi ilə bağlı tərəddüd yarandıqda onu qalan tariflərdən yenidən hesablamaq lazımdır.
+
+Nümunənin davamında növbəti xanaya 15 vahid ayrılır və daha bir sütun bağlanır. Qalan sətirlərdə 4 − 2 = 2, 5 − 2 = 3 və 4 − 3 = 1 fərqləri alınır. Sütunlarda isə fərqlər 0 və 1-dir. Ən böyük fərq 3 olduğundan həmin sətirdə ən ucuz xananı seçirik. Müqayisə etdiyimiz miqdarlar 15 və 40-dırsa, xanaya 15 yazırıq.
+
+Seçimin ardıcıllığı vacibdir. Əvvəlcə hər sətir və sütunda iki ən aşağı tarifin fərqini, sonra bu fərqlərin ən böyüyünü tapırıq. Yalnız bundan sonra seçilmiş sətir və ya sütundakı ən kiçik tarifə keçirik. Hər paylamadan sonra cədvəli yeniləyirik. Tələb və ehtiyatın qalan hissələrini yerləşdirmək üçün yalnız bir seçim qaldıqda həmin xanaları birbaşa doldururuq.
+
+
+20:16   Potensiallar üsulu ilə dayaq planının yoxlanması
+
+Başlanğıc dayaq planını şimal-qərb bucağı, minimal dəyər və ya Fogel üsulu ilə qurmaq olar. Bu nümunədə şimal-qərb bucağı üsulu ilə X = (10, 15, 5, 0, 0, 20) planı alınıb. Daşıma xərcini hesablamaq planın optimal olduğunu göstərmir. Optimallığı yoxlamaq üçün sətirlərə uᵢ, sütunlara vⱼ potensialları uyğunlaşdırırıq.
+
+Dolu xanalar üçün uᵢ + vⱼ = cᵢⱼ bərabərliyi yazılır. Burada cᵢⱼ müvafiq xananın tarifidir. Nümunədə dörd dolu xana olduğundan dörd tənlik alırıq.
+
+u₁ + v₁ = 5,   u₁ + v₂ = 3,   u₁ + v₃ = 4,   u₂ + v₃ = 7.
+
+Potensiallardan birini sıfır qəbul etmək olar. u₁ = 0 götürdükdə birinci üç tənlikdən v₁ = 5, v₂ = 3 və v₃ = 4 alınır. Son tənlikdən u₂ = 7 − 4 = 3 tapılır.
+
+Boş xanalar üçün tarifdən müvafiq potensialların cəmini çıxırıq. Qiymətləndirmə düsturu Δᵢⱼ = cᵢⱼ − (uᵢ + vⱼ) şəklindədir.
+
+Δ₂₁ = 2 − (3 + 5) = −6.
+Δ₂₂ = 1 − (3 + 3) = −5.
+
+Minimum xərc məsələsində bütün bu qiymətlər sıfır və ya müsbət olsaydı, hazırkı planı saxlamaq kifayət edərdi. Burada hər iki qiymət mənfidir. Deməli, yükü yenidən paylamaqla xərci azaltmaq mümkündür.
+
+
+25:57   Qapalı dövrə üzrə yükün yenidən paylanması
+
+Mənfi qiymətlər arasından mütləq qiyməti ən böyük olanı seçirik. |−6| > |−5| olduğuna görə başlanğıc xana (2, 1)-dir. Bu boş xanadan çıxaraq sətir və sütunlar boyunca hərəkət edir, dolu xanalarda istiqaməti dəyişir və başlanğıca qayıdırıq. Dövrənin yalnız başlanğıc təpəsi boş xanada olmalıdır. Digər boş xanadan dönüş nöqtəsi kimi istifadə etmək olmaz.
+
+Başlanğıc xanaya müsbət işarə qoyuruq. Sonrakı təpələrə növbə ilə mənfi və müsbət işarələr veririk. Nümunədə dövrə (2, 1) → (1, 1) → (1, 3) → (2, 3) → (2, 1) ardıcıllığı ilə qurulur. Dövrənin forması seçilən boş xanadan və dolu xanaların yerləşməsindən asılıdır.
+
+Mənfi işarəli xanalarda 10 və 20 vahid yük var. Daşınacaq miqdarı bunların kiçiyi müəyyən edir. θ = min(10, 20) = 10 götürürük. Mənfi işarəli xanalardan 10 çıxır, müsbət işarəli xanalara 10 əlavə edirik.
+
+(1, 1) xanasında 10 − 10 = 0, (2, 1) xanasında 0 + 10 = 10, (1, 3) xanasında 5 + 10 = 15, (2, 3) xanasında isə 20 − 10 = 10 alınır. Qalan xanalar dəyişmir. Beləliklə, sətir və sütunların cəmlərini qorumaqla yeni plan qururuq.
+
+Hər növbəti yoxlamanı son alınmış cədvəl üzərində aparırıq. Dolu xanalar üzrə potensialları yenidən tapır, sonra boş xanaların qiymətlərini hesablayırıq. Nümunədə növbəti mənfi qiymət (2, 2) xanasında alınır. Yeni dövrə həmin xanadan başlayır. Mənfi qiymət qalmadıqda proses başa çatır.
+
+
+34:38   Kəsr-xətti proqramlaşdırma məsələsinin qrafik həlli
+
+İki dəyişənli məsələdə mümkün həllər çoxluğunu koordinat müstəvisində qururuq. Bunun üçün hər məhdudiyyətin sərhəd düz xəttini tapırıq. Əvvəlcə x₁ = 0 götürüb x₂-ni, sonra x₂ = 0 götürüb x₁-i hesablayırıq. Tapılan iki nöqtədən düz xətt keçiririk. Qrafik qurmaq üçün məhdudiyyətləri kanonik şəklə salmağa ehtiyac yoxdur.
+
+Xəttin hansı tərəfindəki nöqtələrin bərabərsizliyi ödədiyini müəyyən etmək üçün sınaq nöqtəsi seçirik. Nümunədə (0, 0) nöqtəsi hər üç şərti ödəyir. Buna görə hər sərhəd üçün koordinat başlanğıcını əhatə edən tərəfi götürürük. x₁ ≥ 0 və x₂ ≥ 0 şərtləri də nəzərə alındıqda birinci rübdə alınan ortaq sahə mümkün həllər çoxluğudur.
+
+Sahənin təpələrini A, B, C, D və koordinat başlanğıcı ilə işarələyirik. Oxlar üzərindəki təpələr A = (0, 4) və D = (6, 0) nöqtələridir. B nöqtəsini tapmaq üçün ikinci və üçüncü sərhəd tənliklərini birlikdə həll edirik.
+
+−x₁ + 2x₂ = 8,   x₁ + x₂ = 10.
+
+Tənlikləri topladıqda 3x₂ = 18 alınır. Beləliklə, x₂ = 6, x₁ = 4 və B = (4, 6) olur. C nöqtəsi birinci və üçüncü düz xətlərin kəsişməsində yerləşir. Onun koordinatları x₁ − 2x₂ = 6 və x₁ + x₂ = 10 tənliklərindən tapılır.
+
+Hər təpənin koordinatlarını məqsəd funksiyasında yerinə qoyuruq. Funksiya kəsr şəklində olduğuna görə məxrəcin sıfıra bərabər olmadığına da baxırıq. Dərsdəki nümunədə müqayisə edilən qiymətlər arasında minimum koordinat başlanğıcında alınır və 0-a bərabərdir.
+
+
+39:20   Kəsr-xətti məsələnin xətti məsələyə çevrilməsi
+
+Məqsəd funksiyasının məxrəcini D(x) ilə işarə edək. Əvəzləmə məxrəcin tərs qiymətindən başlayır. y₀ = 1 / D(x) və yᵢ = xᵢy₀ götürürük. Beləliklə, hər xᵢ / D(x) ifadəsini birbaşa yᵢ ilə əvəz etmək olur.
+
+Məsələn, D(x) = 2x₁ + 3x₂ olduqda y₀ = 1 / (2x₁ + 3x₂) alınır. Surətdəki hədləri eyni məxrəcə ayrı-ayrılıqda bölürük. 4x₁ / D(x) həddi 4y₁-ə, −2x₂ / D(x) həddi −2y₂-yə, 3x₃ / D(x) həddi isə 3y₃-ə çevrilir. Əmsallar və işarələr saxlanılır.
+
+Məhdudiyyətlərin hər iki tərəfini y₀-a vururuq. x₁y₀, x₂y₀ və x₃y₀ hasillərinin yerinə müvafiq olaraq y₁, y₂ və y₃ yazırıq. Sağ tərəfdəki sərbəst hədd də vurulur. Məsələn, 3 ədədi 3y₀ olur və sol tərəfə keçirildikdə −3y₀ kimi yazılır. Eyni əməliyyatı hər üç məhdudiyyətə tətbiq edirik.
+
+Yeni sistemdə əlavə bərabərliyin sağ tərəfinin niyə 1 olduğunu əvəzləmənin özündən görmək olar. y₀ məxrəcin tərsi olduğuna görə y₀D(x) = 1-dir. D(x) = Σⱼ dⱼxⱼ yazsaq, y₀Σⱼ dⱼxⱼ = Σⱼ dⱼ(xⱼy₀) = Σⱼ dⱼyⱼ = 1 alınır. Nümunədə bu şərt 2y₁ + 3y₂ = 1 şəklindədir. Beləliklə, məqsəd funksiyasını və məhdudiyyətləri yeni dəyişənlərlə xətti şəkildə ifadə etmiş oluruq.
+
+
+46:52   Məqsəd funksiyasında parametr olduqda simpleks üsulu
+
+Parametr həm məqsəd funksiyasında, həm də məhdudiyyətlərdə ola bilər. Burada t parametrinin məqsəd funksiyasının əmsallarına daxil olduğu hala baxırıq. İlk addım məhdudiyyətləri kanonik şəklə gətirib simpleks cədvəlini qurmaqdır. Məqsəd funksiyasının əmsallarını Z sətrinə əks işarə ilə daxil edirik.
+
+Parametrin konkret qiyməti verilibsə, başlanğıc cədvəli həmin qiymətlə hesablamaq olar. Birinci nümunədə t = 2 şərtdə verilib. Sərbəst hədlər müsbətdir və bazis üçün vahid altmatris var. Buna görə adi simpleks üsulundan istifadə edirik. Aparıcı sütun Z sətrində mütləq qiyməti ən böyük olan mənfi elementə görə seçilir.
+
+Aparıcı sətri tapmaq üçün sərbəst hədləri aparıcı sütundakı yalnız müsbət elementlərə bölürük. Sıfır və mənfi elementlər bu müqayisəyə daxil edilmir. Birinci nümunədə ən kiçik nisbət 1/3-dür. Uyğun sətrin aparıcı sütunla kəsişməsindəki element aparıcı elementdir.
+
+İkinci nümunədə t üçün konkret qiymət əvəzinə 1 ≤ t ≤ 4 intervalı verilib. Parametrli ifadələri cədvəldə saxlayırıq. Məsələn, 2 + 2t əmsalını Z sətrində −2 − 2t kimi yazırıq. Başlanğıc seçimi etmək üçün t = 1 götürdükdə müqayisə olunan qiymətlər −4 və −2-dir. Aparıcı sütun −4-ə görə seçilir. Sətirlər üzrə nisbətlər 6 və 5 olduğundan 5-ə uyğun sətri götürürük.
+
+x₁ bazisə daxil olur, x₅ bazisdən çıxır. Aparıcı element 2 olduğundan həmin sətrin bütün elementlərini 2-yə bölürük. Aparıcı sütunda bu element 1, qalan elementlər 0 olmalıdır. Digər xanaları Qauss–Jordan çevirməsi ilə yeniləyirik.
+
+
+51:59   Optimal planın qüvvədə olduğu parametr intervalı
+
+Son simpleks cədvəlində t-dən asılı qiymətləndirmələrin hansı qiymətlərdə mənfi olmadığını müəyyənləşdiririk. Bunun üçün hər birinə uyğun bərabərsizlik yazır və həll çoxluqlarının kəsişməsini tapırıq. Sonra həmin kəsişməni məsələdə verilmiş [1, 4] intervalı ilə müqayisə edirik.
+
+Bu nümunədə tapılmış bazis bütün verilmiş intervalda optimal qalır. Buna görə hər t qiyməti üçün cədvəli yenidən qurmağa ehtiyac yoxdur. Optimal plan X* = (5, 0, 1, 4, 0), məqsəd funksiyasının maksimum qiyməti isə Zₘₐₓ = 10 + 10t olur. Məsələn, t = 1 olduqda Zₘₐₓ = 20-dir.
+
+10 + 10t ifadəsi optimallığı yoxlamaq üçün həll etdiyimiz bərabərsizliklərdən biri deyil. Bu, artıq tapılmış plan üzrə məqsəd funksiyasının qiymətidir. Əgər bazisin optimallıq intervalı verilmiş intervalın yalnız bir hissəsini əhatə etsəydi, qalan hissə üçün əlavə cədvəl qurmaq lazım gələrdi.
+
+
+55:29   Tam ədədli həllin yoxlanması
+
+Tam ədəd tələb olunan məsələdə əvvəlcə adi simpleks üsulu ilə alınan həllə baxırıq. Tam olmalı dəyişənlərin hamısı tam qiymət alıbsa, əlavə kəsik qurmağa ehtiyac qalmır. Kəsr qiymətli dəyişənlər qaldıqda Qomori üsulunun tətbiqi gündəmə gəlir. Bu dərsdə kəsiklərin qurulması üzrə ayrıca nümunə həll olunmur.
+
+
+56:54   İdeal nöqtə, Pareto çoxluğu və effektiv həll
+
+İki meyarlı məsələdə əvvəlcə ideal nöqtəni, sonra Pareto çoxluğunu, sonda isə seçilmiş məsafə meyarına görə effektiv həlli tapırıq. Hesablamaya məhdudiyyətlərin müəyyən etdiyi mümkün həllər çoxluğunu qurmaqla başlayırıq.
+
+Modullu ifadələrdə müsbət və mənfi halları ayrıca nəzərə alırıq. Nümunədə qrafikin yerdəyişməsi koordinatlara 4 əlavə etməklə göstərilir. Üfüqi istiqamətdə 5 + 4 = 9 və −5 + 4 = −1, şaquli istiqamətdə 3 + 4 = 7 və −3 + 4 = 1 alınır. Müvafiq nöqtələri birləşdirərək mümkün həllər sahəsini qururuq.
+
+Birinci meyar üzrə x₁-in maksimumu, ikinci meyar üzrə x₂-nin minimumu tələb olunur. Bu istiqamətləri qarışdırmamaq vacibdir. Mümkün sahədə x₁-in ən böyük qiyməti 9, x₂-nin ən kiçik qiyməti −1-dir. x₁ = 9 və x₂ = −1 düz xətlərinin kəsişməsi ideal nöqtəni verir. Beləliklə, M = (9, −1).
+
+İdeal nöqtə hər meyarın ayrılıqda ən yaxşı qiymətini birləşdirir. Hər iki qiymətin eyni mümkün həllə uyğun gəlməsi vacib deyil. Bu nümunədə Pareto çoxluğu AD parçasıdır. M nöqtəsinə ən yaxın mümkün həlli tapmaq üçün həmin nöqtədən AD parçasına perpendikulyar endiririk. Perpendikulyarın parça ilə kəsişdiyi nöqtə N* olur.
+
+Eyni seçimi hesablama yolu ilə də ifadə etmək mümkündür. Mümkün nöqtənin koordinatlarının ideal qiymətlərdən fərqlərinin kvadratları cəmini minimumlaşdırırıq. Nümunədə bu ifadə (x₁ − 9)² + (x₂ + 1)² şəklindədir. Qrafikdən alınan effektiv həll N* = (7, 1)-dir. Beləliklə, M meyarların ayrı-ayrılıqda ən yaxşı qiymətlərini, N* isə mümkün sahədə onlara ən yaxın seçimi göstərir.
