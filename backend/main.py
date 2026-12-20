@@ -73,7 +73,7 @@ def error(code,detail): raise HTTPException(code,detail)
 def user(request:Request):
     token=request.cookies.get("sunbul_session","")
     with db() as c:
-        u=c.execute("SELECT u.id,u.email,u.name,u.role,u.created FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?",(digest(token),now())).fetchone()
+        u=c.execute("SELECT u.id,u.email,u.name,u.role,u.created,u.phone FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?",(digest(token),now())).fetchone()
     if not u: error(401,"Giriş tələb olunur.")
     return dict(u)
 def teacher(u=Depends(user)):
@@ -107,7 +107,7 @@ def register(body:Register,request:Request,response:Response):
     try:
         with db(True) as c:
             ident=create_user(c,body.email,body.name.strip(),body.role,body.password)
-            profile=dict(c.execute("SELECT id,email,name,role,created FROM users WHERE id=?",(ident,)).fetchone())
+            profile=dict(c.execute("SELECT id,email,name,role,created,phone FROM users WHERE id=?",(ident,)).fetchone())
             audit(c,ident,"register",ident)
     except sqlite3.IntegrityError:error(409,"Bu e-poçt artıq qeydiyyatdadır.")
     session(response,ident);return profile
@@ -116,7 +116,7 @@ def login(body:Login,request:Request,response:Response):
     limit("login:"+str(request.client.host),30,900);limit("email:"+digest(body.email.lower()),10,900)
     with db() as c: u=c.execute("SELECT * FROM users WHERE email=?",(body.email.lower(),)).fetchone()
     if not u or not match_password(u,body.password):error(401,"E-poçt və ya şifrə yanlışdır.")
-    session(response,u["id"]);return {k:u[k] for k in ("id","name","email","role","created")}
+    session(response,u["id"]);return {k:u[k] for k in ("id","name","email","role","created","phone")}
 @app.post("/api/logout")
 def logout(request:Request,response:Response):
     with db(True) as c: c.execute("DELETE FROM sessions WHERE token=?",(digest(request.cookies.get("sunbul_session","")),))
@@ -124,16 +124,33 @@ def logout(request:Request,response:Response):
 @app.get("/api/me")
 def me(u=Depends(user)):return u
 class ProfileUpdate(BaseModel):
+    email:str | None=Field(default=None,max_length=254)
+    phone:str | None=Field(default=None,max_length=32)
+    current_password:str=Field(default="",max_length=128)
     name:str=Field(min_length=2,max_length=120)
 
 @app.patch("/api/me")
 def update_profile(body:ProfileUpdate,u=Depends(user)):
     name=" ".join(body.name.split())
     if len(name)<2:error(422,"Ad və soyadı daxil edin.")
-    with db(True) as c:
-        c.execute("UPDATE users SET name=? WHERE id=?",(name,u["id"]))
-        audit(c,u["id"],"profile_updated",u["id"])
-    return {**u,"name":name}
+    email=body.email.strip().lower() if body.email is not None else None
+    phone=body.phone.strip() if body.phone is not None else None
+    if phone and (not re.fullmatch(r"\+?[0-9 ().-]+",phone) or not 7<=len(re.sub(r"\D","",phone))<=15):
+        error(422,"invalid_phone")
+    if email is not None:
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email):error(422,"invalid_email")
+        if email==u["email"]:email=None
+        else:
+            limit("profile:"+u["id"])
+            with db() as c:
+                account=c.execute("SELECT salt,password FROM users WHERE id=?",(u["id"],)).fetchone()
+            if not match_password(account,body.current_password):error(403,"wrong_password")
+    try:
+        with db(True) as c:
+            c.execute("UPDATE users SET name=?,email=COALESCE(?,email),phone=COALESCE(?,phone) WHERE id=?",(name,email,phone,u["id"]))
+            audit(c,u["id"],"profile_updated",u["id"])
+            return dict(c.execute("SELECT id,email,name,role,created,phone FROM users WHERE id=?",(u["id"],)).fetchone())
+    except sqlite3.IntegrityError:error(409,"email_taken")
 
 @app.get("/api/health")
 def health():return {"status":"ok","version":"1.0","max_bytes":cfg.MAX_VIDEO,"max_seconds":cfg.MAX_DURATION}

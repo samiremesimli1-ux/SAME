@@ -25,9 +25,18 @@ class Integration(unittest.TestCase):
             profile=client.post("/api/register",headers=H,json=dict(name="Test",email="profile@example.org",role="student",password="test-only-password")).json()
             self.assertTrue(profile["created"])
             self.assertEqual(update(name="   ").status_code,422)
-            updated=update(name="  Ad   Soyad  ",role="teacher",email="changed@example.org").json()
+            updated=update(name="  Ad   Soyad  ",role="teacher").json()
             self.assertEqual(updated,{**profile,"name":"Ad Soyad"})
             self.assertEqual(client.get("/api/me").json(),updated)
+            changes=dict(name="Ad Soyad",email="Changed@example.org",phone="+994 50 123 45 67")
+            self.assertEqual(update(**changes).status_code,403)
+            self.assertEqual(update(name="Test",phone="abc").status_code,422)
+            saved=update(**changes,current_password="test-only-password").json()
+            self.assertEqual(saved,{**updated,"phone":changes["phone"],"email":"changed@example.org"})
+            self.assertEqual(client.get("/api/me").json(),saved)
+            client.post("/api/logout",headers=H)
+            self.assertEqual(client.post("/api/login",headers=H,json=dict(email=saved["email"],password="test-only-password")).json(),saved)
+            self.assertEqual(update(name="Ad Soyad",phone="").json()["phone"],"")
 
     def test_group_plans_and_retention(self):
         from backend.pipeline import expire_media,rank_folders

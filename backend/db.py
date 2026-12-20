@@ -32,11 +32,13 @@ def init():
         CREATE INDEX IF NOT EXISTS lectures_owner ON lectures(owner);
         CREATE INDEX IF NOT EXISTS lectures_status ON lectures(status,created);
         """)
+        if "phone" not in {row[1] for row in c.execute("PRAGMA table_info(users)")}:
+            c.execute("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
 def audit(c,actor,action,target): c.execute("INSERT INTO audit(actor,action,target,stamp) VALUES(?,?,?,?)",(actor,action,target,now()))
 def digest(token): return hashlib.sha256(token.encode()).hexdigest()
 def password_hash(password,salt): return hashlib.scrypt(password.encode(),salt=bytes.fromhex(salt),n=2**14,r=8,p=1).hex()
 def create_user(c,email,name,role,password):
     salt=secrets.token_hex(16); ident=uid()
-    c.execute("INSERT INTO users VALUES(?,?,?,?,?,?,?)",(ident,email.lower(),name,role,salt,password_hash(password,salt),now()))
+    c.execute("INSERT INTO users(id,email,name,role,salt,password,created) VALUES(?,?,?,?,?,?,?)",(ident,email.lower(),name,role,salt,password_hash(password,salt),now()))
     return ident
 def match_password(user,password): return hmac.compare_digest(user["password"],password_hash(password,user["salt"]))

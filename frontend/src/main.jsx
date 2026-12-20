@@ -258,7 +258,10 @@ function registrationDate(seconds,lang){
  return new Intl.DateTimeFormat(lang,{day:'numeric',month:'long',year:'numeric'}).format(d)
 }
 function Profile({u,t,lang,setUser}){
- const [editing,setEditing]=useState(false),[name,setName]=useState(u.name)
+ const [editing,setEditing]=useState(false),[draft,setDraft]=useState({})
+ const {name='',email='',phone='',current_password=''}=draft
+ const changingEmail=email.trim().toLowerCase()!==u.email
+ const fields={name:['text','name',120],email:['email','email',254],phone:['tel','tel',32],current_password:['password','current-password',128]}
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('')
  const initials=u.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase(lang)
  const joined=registrationDate(u.created,lang)
@@ -267,11 +270,12 @@ function Profile({u,t,lang,setUser}){
    if(busy||name.trim().length<2)return
    setBusy(true)
    try{
-     const profile=await api('/me','PATCH',{name})
+     const profile=await api('/me','PATCH',{name,phone,...(changingEmail?{email,current_password}:{})})
      setUser(current=>current?.id===profile.id?profile:current)
      setEditing(false)
+     setDraft({})
      setMessage('profileSaved')
-   }catch{setMessage('profileError')}finally{setBusy(false)}
+   }catch(err){setMessage(['invalid_phone','invalid_email','wrong_password','email_taken'].includes(err.message)?err.message:'profileError')}finally{setBusy(false)}
  }
  return <section className="card profile">
   <header><div className="avatar">{initials}</div>
@@ -279,16 +283,18 @@ function Profile({u,t,lang,setUser}){
   </header>
   <div className="profile-body">
    <div className="profile-title"><h2>{t('profileTitle')}</h2>
-    {!editing&&<button className="secondary" onClick={()=>{setName(u.name);setEditing(true);setMessage('')}}>{t('edit')}</button>}
+    {!editing&&<button className="secondary" onClick={()=>{setDraft({name:u.name,email:u.email,phone:u.phone||''});setEditing(true);setMessage('')}}>{t('edit')}</button>}
    </div>
    <form onSubmit={save}>
-    <dl>{[['name',u.name],['email',u.email],['accountType',t(u.role)],['joined',joined]].map(([key,value])=>
-     <div key={key}><dt>{editing&&key==='name'?<label htmlFor="profile-name">{t(key)}</label>:t(key)}</dt>
-      <dd>{editing&&key==='name'?<input id="profile-name" autoFocus required autoComplete="name" minLength={2} maxLength={120} value={name} onChange={e=>setName(e.target.value)}/>:value}</dd>
+    <dl>{[['name',u.name],['email',u.email],...(editing&&changingEmail?[['current_password','']]:[]),['phone',u.phone||'—'],['accountType',t(u.role)],['joined',joined]].map(([key,value])=>
+     <div key={key}><dt>{editing&&fields[key]?<label htmlFor={'profile-'+key}>{t(key)}</label>:t(key)}</dt>
+      <dd>{editing&&fields[key]?<input id={'profile-'+key} type={fields[key][0]} autoFocus={key==='name'} required={key!=='phone'} disabled={busy}
+       autoComplete={fields[key][1]} minLength={key==='name'?2:undefined} maxLength={fields[key][2]} value={draft[key]||''}
+       onChange={e=>{setDraft({...draft,[key]:e.target.value});setMessage('')}}/>:value}</dd>
      </div>)}</dl>
     {editing&&<div className="actions"><button className="primary" disabled={busy||name.trim().length<2}>{busy?t('saving'):t('save')}</button>
-     <button type="button" className="secondary" disabled={busy} onClick={()=>{setEditing(false);setMessage('')}}>{t('cancel')}</button></div>}
-    {message&&<p role="status">{t(message)}</p>}
+     <button type="button" className="secondary" disabled={busy} onClick={()=>{setDraft({});setEditing(false);setMessage('')}}>{t('cancel')}</button></div>}
+    {message&&<p role={message==="profileSaved"?"status":"alert"}>{t(message)}</p>}
    </form>
   </div>
  </section>
@@ -319,6 +325,6 @@ function App(){const [lang,setLang]=useState(localStorage.getItem('sunbul-lang')
  if(u===undefined)return <div className="loading"><Brand/>Yüklənir...</div>
  if(!u)return <Auth t={t} lang={lang} setLang={setLang} setUser={x=>{setUser(x)}}/>
  const nav=[['home',LayoutDashboard],['lectures',Library],...(u.role==='teacher'?[['courses',BookOpen],['new',Plus]]:u.role==='student'?[['courses',BookOpen],['join',Link2]]:[]),['settings',Settings]]
- return <div className="app-shell">{mobile&&<button className="menu-shade" aria-label={t('cancel')} onClick={()=>setMobile(false)}/>}<aside className={'sidebar '+(mobile?'mobile-open':'')}><Brand/><nav>{nav.map(([key,Icon])=><button className={(page===key||key==='lectures'&&page==='detail')?'active':''} key={key} onClick={()=>{setPage(key);setMobile(false)}}><Icon size={19}/>{t(key)}</button>)}</nav><div className="sidebar-bottom"><button className="logout" onClick={async()=>{await api('/logout','POST');history.replaceState(null,'',location.pathname);setUser(null);setRows([]);setId('');setJoin('');setCourses([]);setError('')}}><LogOut size={18}/>{t('logout')}</button></div></aside><div className="main"><header className="header"><div className="header-left"><button className="mobile-menu" aria-label="Menu" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button><span>{page==='detail'?t('lectures'):t(page)}</span></div><div className="header-right"><Theme/>{page!=='settings'&&<Language lang={lang} setLang={setLang}/>}<div className="avatar">{u.name[0]?.toUpperCase()}</div><div className="header-user"><strong>{u.name}</strong><small>{t(u.role)}</small></div></div></header><main className="content">{error&&<div className="notice error" onClick={()=>setError('')}>{error}</div>}{page==='home'&&<Dashboard u={u} rows={rows} t={t} open={open} setPage={setPage}/ >}{page==='lectures'&&<><div className="page-title"><div><h1>{t('lectures')}</h1><p>{rows.length} {t('total').toLowerCase()}</p></div>{u.role==='teacher'&&<button className="primary" onClick={()=>setPage('new')}><Plus size={18}/>{t('new')}</button>}</div><div className="card"><div className="card-head"><div className="search"><Search size={18}/><input placeholder={t('search')} value={search} onChange={e=>setSearch(e.target.value)}/></div></div><LectureList rows={rows.filter(r=>(r.title+' '+r.subject).toLowerCase().includes(search.toLowerCase()))} open={open} t={t}/></div></>}{page==='new'&&u.role==='teacher'&&<><div className="page-title"><div><h1>{t('new')}</h1><p>Faylı seçin və emalı başladın.</p></div></div><Upload t={t} courses={courses} open={open} u={u}/></>}{page==='detail'&&<Detail tab={tab} setTab={k=>navigate('detail',id,k)} key={id} id={id} u={u} courses={courses} t={t} rubric={rubric} back={()=>setPage('lectures')} refresh={refresh}/ >}{page==='courses'&&u.role==='student'&&<><h1>{t('courses')}</h1><Groups student rows={rows} open={open} t={t}/></>}{page==='courses'&&u.role==='teacher'&&<><h1>{t('courses')}</h1><div className="card form-card"><h3>{t('newFolder')}</h3><p>{t('folderHint')}</p><FolderForm t={t} refresh={refresh}/></div><Groups rows={rows} courses={courses} open={open} t={t} refresh={refresh}/></>}{page==='join'&&u.role==='student'&&<><h1>{t('join')}</h1><form className="card form-card" onSubmit={async e=>{e.preventDefault();try{let token=join.trim();if(token.includes('#join='))token=decodeURIComponent(token.split('#join=')[1]);const x=await api('/join','POST',{token});refresh();open(x.id)}catch(x){setError(x.message)}}}><label>{t('link')}<input value={join} onChange={e=>setJoin(e.target.value)} required/></label><button className="primary">{t('join')}</button></form></>}{page==='settings'&&<Profile u={u} t={t} lang={lang} setUser={setUser}/>}</main></div></div>
+ return <div className="app-shell">{mobile&&<button className="menu-shade" aria-label={t('cancel')} onClick={()=>setMobile(false)}/>}<aside className={'sidebar '+(mobile?'mobile-open':'')}><Brand/><nav>{nav.map(([key,Icon])=><button className={(page===key||key==='lectures'&&page==='detail')?'active':''} key={key} onClick={()=>{setPage(key);setMobile(false)}}><Icon size={19}/>{t(key)}</button>)}</nav><div className="sidebar-bottom"><button className="logout" onClick={async()=>{await api('/logout','POST');history.replaceState(null,'',location.pathname);setUser(null);setRows([]);setId('');setJoin('');setCourses([]);setError('')}}><LogOut size={18}/>{t('logout')}</button></div></aside><div className="main"><header className="header"><div className="header-left"><button className="mobile-menu" aria-label="Menu" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button><span>{page==='detail'?t('lectures'):t(page)}</span></div><div className="header-right"><Theme/>{page!=='settings'&&<Language lang={lang} setLang={setLang}/>}<button className="avatar" aria-label={t('profileTitle')} title={t('profileTitle')} onClick={()=>setPage('settings')}>{u.name[0]?.toLocaleUpperCase(lang)}</button><div className="header-user"><strong>{u.name}</strong><small>{t(u.role)}</small></div></div></header><main className="content">{error&&<div className="notice error" onClick={()=>setError('')}>{error}</div>}{page==='home'&&<Dashboard u={u} rows={rows} t={t} open={open} setPage={setPage}/ >}{page==='lectures'&&<><div className="page-title"><div><h1>{t('lectures')}</h1><p>{rows.length} {t('total').toLowerCase()}</p></div>{u.role==='teacher'&&<button className="primary" onClick={()=>setPage('new')}><Plus size={18}/>{t('new')}</button>}</div><div className="card"><div className="card-head"><div className="search"><Search size={18}/><input placeholder={t('search')} value={search} onChange={e=>setSearch(e.target.value)}/></div></div><LectureList rows={rows.filter(r=>(r.title+' '+r.subject).toLowerCase().includes(search.toLowerCase()))} open={open} t={t}/></div></>}{page==='new'&&u.role==='teacher'&&<><div className="page-title"><div><h1>{t('new')}</h1><p>Faylı seçin və emalı başladın.</p></div></div><Upload t={t} courses={courses} open={open} u={u}/></>}{page==='detail'&&<Detail tab={tab} setTab={k=>navigate('detail',id,k)} key={id} id={id} u={u} courses={courses} t={t} rubric={rubric} back={()=>setPage('lectures')} refresh={refresh}/ >}{page==='courses'&&u.role==='student'&&<><h1>{t('courses')}</h1><Groups student rows={rows} open={open} t={t}/></>}{page==='courses'&&u.role==='teacher'&&<><h1>{t('courses')}</h1><div className="card form-card"><h3>{t('newFolder')}</h3><p>{t('folderHint')}</p><FolderForm t={t} refresh={refresh}/></div><Groups rows={rows} courses={courses} open={open} t={t} refresh={refresh}/></>}{page==='join'&&u.role==='student'&&<><h1>{t('join')}</h1><form className="card form-card" onSubmit={async e=>{e.preventDefault();try{let token=join.trim();if(token.includes('#join='))token=decodeURIComponent(token.split('#join=')[1]);const x=await api('/join','POST',{token});refresh();open(x.id)}catch(x){setError(x.message)}}}><label>{t('link')}<input value={join} onChange={e=>setJoin(e.target.value)} required/></label><button className="primary">{t('join')}</button></form></>}{page==='settings'&&<Profile u={u} t={t} lang={lang} setUser={setUser}/>}</main></div></div>
 }
 createRoot(document.getElementById('root')).render(<App/>)
