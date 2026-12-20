@@ -188,3 +188,139 @@ html #root .header-user{background:transparent}
 html #root .profile header .avatar{background:var(--surface)}
 html #root .profile dd{font-variant-numeric:tabular-nums}
 html #root input[type=file]::file-selector-button{background:var(--soft);color:var(--deep);border:1px solid var(--border);border-radius:6px;padding:5px 9px;margin-right:8px;cursor:pointer}
+
+/* Light theme: distinct surfaces and readable assessment rows */
+html:root:not([data-theme=dark]){
+ --canvas:#eaf0f4;--surface:#fff;--soft:#deebf2;--border:#bdcdd8;
+ --field-line:#91a9b9;--muted:#465e6d;--deep:#203a4b;--green:#2b5971
+}
+html:not([data-theme=dark]) #root :is(.card,.stat,.profile,.reading article){
+ box-shadow:0 2px 6px #2147610a
+}
+html:not([data-theme=dark]) #root :is(.criterion,.card-head,td,th,.header,.sidebar,.profile dl>div){border-color:var(--border)}
+html:not([data-theme=dark]) #root .progress{background:#d3e0e8}
+html:not([data-theme=dark]) #root .progress>div{background:#477b99}
+html:not([data-theme=dark]) #root .dropzone{background:#f2f7fa;border-color:var(--field-line)}
+html:not([data-theme=dark]) #root .dropzone:hover{background:var(--soft)}
+.eval-layout .table-wrap table{table-layout:fixed;min-width:690px}
+.eval-layout .table-wrap :is(th,td){vertical-align:top;white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+.eval-layout .table-wrap th:first-child{width:21%}
+.eval-layout .table-wrap th:nth-child(2){width:30%}
+.eval-layout .table-wrap th:last-child{width:16%}
+.eval-layout .criterion p{line-height:1.65;overflow-wrap:anywhere}
+/* Responsive reading and editing */
+.main,.content,.content>*,.card,.form-card,.table-wrap,.eval-layout,.reader-card,.reading article,.markdown,.markdown>div,.block-form,.block-form label,.reading-head,.detail-head>div,.score-top>div,.actions,.lecture-title>div{min-width:0}
+.content,.form-card,.eval-layout,.block-form{grid-template-columns:minmax(0,1fr)}
+.reading{width:100%;max-width:820px;margin:0 auto}
+.reading article header{align-items:center;row-gap:10px}
+html #root .reading article header .block-edit{display:inline-flex;align-items:center;gap:7px;font:600 13px inherit;font-family:inherit;font-size:13px;min-height:38px;padding:8px 13px;margin-left:auto;border:1px solid var(--border);background:var(--surface);color:var(--green)}
+html #root .reading article header .block-edit:hover{background:var(--soft);border-color:var(--focus)}
+.block-form{display:grid;gap:16px;margin:16px 0;padding:clamp(12px,2vw,22px);border:1px solid var(--border);border-radius:12px;background:var(--canvas)}
+.block-form label{display:grid;gap:7px;font-weight:600;font-size:14px}
+.block-form :is(input,textarea){width:100%;min-width:0;padding:12px;font:400 16px/1.65 inherit;font-family:inherit;font-size:16px;line-height:1.65;border-radius:8px}
+.block-form textarea{height:clamp(240px,44dvh,560px);resize:vertical}
+.block-form .actions{display:flex;flex-wrap:wrap;gap:8px}
+.block-form .actions button{min-height:44px}
+.block-preview{background:var(--surface);border-radius:8px;padding:14px;overflow-wrap:anywhere}
+.main :is(h1,h2,h3,h4,.criterion p,.notice,.folder-info,.header-user,.lecture-title,.detail-head,.card-head){overflow-wrap:anywhere}
+.reading :is(video,audio,img),.markdown pre,.formula{max-width:100%}
+.formula,.markdown pre,.table-wrap{overflow-x:auto;overscroll-behavior-x:contain}
+.menu-shade{display:none}
+.sidebar{overflow-y:auto}
+@media(max-width:960px){
+ .main{width:100%;margin:0}
+ .mobile-menu{display:inline-grid;place-items:center;min-width:40px;min-height:40px;color:var(--green)}
+ .sidebar{width:min(285px,84vw);transform:translateX(-100%);visibility:hidden;transition:none}
+ .sidebar.mobile-open{transform:none;visibility:visible}
+ .menu-shade{display:block;position:fixed;inset:0;z-index:19;background:#13263666;border:0;width:100%;height:100%}
+ .header-left,.header-right,.detail-head,.reading-head{display:flex;align-items:center;gap:10px}
+ .detail-head,.reading-head,.score-top,.card-head,.tabs,.inline-form{flex-wrap:wrap}
+ .content{padding:20px;gap:18px}
+ .detail-head>.actions{margin-top:0}
+ .header-user{display:none}
+}
+@media(max-width:680px){
+ html #root .header{height:auto;min-height:60px;padding:8px 12px;gap:6px}
+ .header-left,.header-right{gap:6px;min-width:0}
+ .header-left span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .header-right .avatar{display:none}
+ .content{padding:12px;gap:14px}
+ .content h1{font-size:24px;line-height:1.25}
+ .form-card,.score-top{padding:14px;gap:14px}
+ .reading-head .actions,.reading article header,.detail-head,.folder-info{gap:8px}
+ .detail-head,.reading-head{align-items:flex-start}
+ .reading .markdown p{font-size:16px;line-height:1.7}
+ .reading article h3{font-size:17px;min-width:110px}
+ .reading article{padding:18px 0 8px}
+ .reading-head .actions{justify-content:space-between;flex-wrap:wrap}
+ .reading .export div{right:0}
+ .reading .time-switch button,.reading .export summary{padding:9px;font-size:13px}
+ .block-form .actions button{flex:1 1 auto;padding:9px}
+ .subject-block summary{gap:8px;padding:14px;font-size:14px}
+ .subject-block summary svg{flex:none}
+ .subject-block summary span{font-size:12px}
+ .card-head .search,.label-edit label,.inline-form input,.share-box input{width:100%;min-width:0;flex-basis:100%}
+ .lecture-table table,.lecture-table tbody{display:block;width:100%;min-width:0}
+ .lecture-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .lecture-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:14px;gap:9px;border-top:1px solid var(--border)}
+ html #root .lecture-table td{display:block;white-space:normal;border:0;padding:0;overflow-wrap:anywhere;font-size:13px}
+ .lecture-table td:nth-child(2){grid-column:1/-1}
+ .lecture-table td:nth-child(5){grid-column:2;grid-row:1;justify-self:end}
+ .lecture-table .lecture-title strong{white-space:normal;overflow-wrap:anywhere}
+ .lecture-table .doc-icon{flex:none}
+ .tabs button{flex:1 1 auto;white-space:normal}
+ .criterion-head{align-items:flex-start;gap:10px}
+ .criterion-head strong{flex:none}
+ .score-top{display:grid;grid-template-columns:minmax(0,1fr)}
+ .review-row,.two{grid-template-columns:minmax(0,1fr)}
+ .eval-layout .table-wrap table{min-width:0}
+ .eval-layout .table-wrap :is(table,tbody,tr,td){display:block;width:100%}
+ .eval-layout .table-wrap thead{display:none}
+ .eval-layout .table-wrap tr{border-top:1px solid var(--border);padding:12px 0}
+ .eval-layout .table-wrap td{border:0;padding:5px 0;white-space:normal}
+ .eval-layout .table-wrap td:first-child{font-weight:650;color:var(--deep)}
+ .eval-layout .table-wrap td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;font-weight:600}
+}
+
+/* Lecture workspace */
+.lecture-heading,.lecture-meta,.stage-title,.recording>div,.stages li{display:flex;align-items:center;gap:10px}
+.lecture-heading,.lecture-meta{flex-wrap:wrap}
+html #root .lecture-heading h1{margin:0;letter-spacing:-.035em;line-height:1.23}
+html #root .lecture-heading .subtle{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--green);background:var(--soft);padding:8px 12px}
+html #root .lecture-heading .subtle:hover{background:var(--border)}
+html #root .lecture-meta{margin-top:13px;font-size:13px;color:var(--muted);gap:7px;font-variant-numeric:tabular-nums}
+.lecture-meta svg+svg{margin-left:10px}
+.process-grid{display:grid;gap:18px;min-width:0}
+html #root .process-grid>.card{margin:0;padding:clamp(16px,1.65vw,26px);min-width:0;border:1px solid var(--border);border-radius:17px;box-shadow:0 4px 16px #122d4208}
+.recording{display:flex;flex-direction:column;gap:18px}
+.recording>div{font-weight:650;color:var(--deep)}
+.recording svg{color:var(--accent)}
+.recording video{width:100%;aspect-ratio:16/9;flex:1;background:#141b23;border-radius:11px;min-height:0}
+.recording audio{width:100%;margin:auto}
+.stage-title{justify-content:space-between}
+html #root .stage-title h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.stage-title span,html #root .progress-line{color:var(--muted);font-size:14px}
+.stage-title strong{font-size:26px;color:var(--green);letter-spacing:-.04em}
+.stages progress{display:block;width:100%;height:8px;appearance:none;border:none;border-radius:8px;overflow:hidden;margin:20px 0;background:var(--soft);accent-color:var(--accent)}
+.stages progress::-webkit-progress-bar{background:var(--soft)}
+.stages progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.stages ol{padding:14px 0 0;margin:0;border-top:1px solid var(--border);display:grid;gap:3px}
+.stages li{padding:9px 12px;color:var(--muted);font-size:14px;gap:13px;border-radius:9px}
+.stages li span{display:grid;place-items:center;border:1px solid var(--border);width:21px;height:21px;border-radius:50%;font-size:12px}
+.stages .done svg{color:#26826f}
+html[data-theme=dark] .stages .done svg{color:#90d9c3}
+.stages li[aria-current]{background:var(--soft);font-weight:650;color:var(--deep)}
+.stages li[aria-current] span{background:var(--accent);color:var(--on-accent,#fff);border:0}
+@media(min-width:961px){
+ html #root .content:has(.detail-head){max-width:1320px;padding:36px clamp(26px,3vw,52px);gap:24px}
+ html #root .lecture-heading h1{font-size:clamp(27px,2.15vw,36px)}
+ .lecture-heading{gap:18px;margin-top:10px}
+ html #root .sidebar nav button.active{box-shadow:inset 3px 0 var(--accent)}
+ html #root .sidebar nav button{transition:background-color .18s ease,color .18s ease}
+ html #root .reader-card .reading{margin:0 auto;max-width:860px}
+ html #root .reader-card{padding:32px}
+ .process-grid.has-preview{grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:22px}
+ .stages{display:flex;flex-direction:column;justify-content:center}
+ .stages ol{flex:1;align-content:space-evenly}
+}
+@media(max-width:960px){.stages{grid-row:1}}

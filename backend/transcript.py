@@ -85,6 +85,9 @@ def needs_edit(text):
 def readable_blocks(blocks):
     result=[]
     for block in blocks:
+        if block.get("manual"):
+            result.append(block)
+            continue
         text=re.sub(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$",lambda m:repair_math(m[0]),block["text"])
         # Remove repeated trailing speech fragments between distinct equations.
         parts=re.split(r"(\$\$[\s\S]*?\$\$)",text)
@@ -183,6 +186,7 @@ Write one short Azerbaijani explanatory sentence per step in textbook style. Nev
 
 def unsupported_expansion(text,source,hints):
     evidence=clean_prose(source)
+    if re.search(r"(?i)misrendering|likely a mistranscription|as an AI|speech recognition error",text):return True
     if len(re.findall("[ƏəğıİşŞçÇöÖüÜ]",evidence))>=5 and re.search(
         r"(?i)\b(?:the|whose|is|are|its|does|which|this|that)\b",text) and not re.search("[ƏəğıİşŞçÇöÖüÜ]",text):
         return True
@@ -192,7 +196,7 @@ def unsupported_expansion(text,source,hints):
         r"(?i)[=∫^_\\$]|\d|düstur|tənlik|inteqral|törəmə|bərabərdir|equation|formula|формул",evidence))
 
 
-def edit_batch(batch, blocks, chat, visuals=()):
+def edit_batch(batch, blocks, chat, visuals=(), context=""):
     source=" ".join(s["text"] for s in batch if not re.fullmatch(r"\s*\[[^]]+\]\s*",s["text"]))
     fields={"topic":{"type":"string"},"continues":{"type":"boolean"},
             "paragraphs":{"type":"array","items":{"type":"string"},"maxItems":8}}
@@ -222,7 +226,7 @@ def edit_batch(batch, blocks, chat, visuals=()):
     if steps:
         hints=[{"math":[x["formula"] for x in steps],"derivation":steps},*hints[:5]]
     prev=blocks[-1]["topic"] if blocks else ""
-    rules="""Write a coherent textbook section in the language of the lecture, normally Azerbaijani.
+    rules="""Use the subject and glossary to correct recognition errors, never as evidence for new facts. Never describe translation, OCR, guesses or your reasoning. Use complete sentences in the lecture language. Write a coherent textbook section in the language of the lecture, normally Azerbaijani.
 Return a descriptive topic and connected paragraphs. Preserve reasoning, worked steps, numbers and examples.
 Place each worked equation in a separate paragraph between explanations, with no surrounding prose. Label inferred steps "Kontekstdən bərpa edilib". Integrate relevant board formulas in $$LaTeX$$ and slide facts into the explanation. Resolve ASR mistakes from clear visual evidence.
 Check ə/a, ü/u, ı/i, ş/s, ç/c, ö/o, ğ/g against Azerbaijani grammar. Do not alter code.
@@ -234,7 +238,7 @@ Do not turn student guesses into facts. Do not copy incomplete or garbled phrase
 If there is no lesson content, return empty paragraphs."""
     for attempt in range(2):
         extra=" Rewrite from the sources as standalone lesson notes, without any dialogue or sentence fragments." if attempt else ""
-        prompt=rules+editorial+extra+"\n"+dump({"previous_topic":prev,"frames":hints[:8],"speech":source})
+        prompt=rules+editorial+extra+"\n"+dump({"subject_and_glossary":context,"previous_topic":prev,"frames":hints[:8],"speech":source})
         try:
             result=chat(prompt,schema=schema)
             draft="\n".join(result.get("paragraphs") or [])
@@ -348,7 +352,7 @@ def initialize():
 
 def next_batch():
     with db() as c:
-        row = c.execute("""SELECT l.id,l.raw,l.visuals,t.blocks,t.done FROM lectures l
+        row = c.execute("""SELECT l.id,l.raw,l.visuals,l.title,l.subject,l.syllabus,t.blocks,t.done FROM lectures l
             LEFT JOIN transcripts t ON t.lecture_id=l.id
             WHERE l.visuals IS NOT NULL AND l.raw IS NOT NULL AND l.raw!='[]' AND
             (t.done IS NULL OR (t.done<t.total AND t.retry_at<=?))
@@ -359,7 +363,9 @@ def next_batch():
     done, blocks = row["done"] or 0, load(row["blocks"], [])
     retry = 0
     try:
-        edit_batch(parts[done], blocks, rewrite, load(row["visuals"],[]))
+        from .report_text import normalize_plan
+        context=" ".join([row["subject"],row["title"],normalize_plan(row["syllabus"] or "")[:1800]])
+        edit_batch(parts[done], blocks, rewrite, load(row["visuals"],[]),context)
         done += 1
     except (ValueError, TypeError, IndexError, KeyError, AttributeError, httpx.HTTPError):
         log.exception("Transcript editing failed for %s at batch %s", row["id"], done)

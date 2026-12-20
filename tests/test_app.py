@@ -110,6 +110,16 @@ class Integration(unittest.TestCase):
             self.assertFalse(student.get("/api/lectures").json())
             self.assertEqual(put(student,base+"/save",{}).status_code,200)
             self.assertEqual(student.get("/api/lectures").json()[0]["id"],id)
+            doc=teacher.get("/api"+base).json()["transcript"]
+            edit=dict(index=0,revision=doc["revision"],topic="Pifaqor",text="Düstur və misal $$a^2+b^2=c^2$$")
+            def change(client):
+                return client.patch("/api"+base+"/transcript",headers=H,json=edit)
+            self.assertEqual(change(student).status_code,403)
+            self.assertEqual(change(other).status_code,404)
+            self.assertEqual(change(teacher).status_code,200)
+            self.assertEqual(change(teacher).status_code,409)
+            block=student.get("/api"+base).json()["transcript"]["blocks"][0]
+            self.assertEqual((block["start"],block["text"]),(72,edit["text"]))
             self.assertEqual(teacher.get("/api"+base+"/export/pptx").status_code,400)
             from io import BytesIO
             from pypdf import PdfReader

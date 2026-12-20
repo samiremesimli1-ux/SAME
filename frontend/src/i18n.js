@@ -1,5 +1,10 @@
 export const dict={
 az:{
+  sectionTitle: "Bölmənin başlığı",
+  sectionText: "Mühazirə mətni",
+  preview: "Önizləmə",
+  formulaTip: "Düsturları $$ işarələri arasında saxlayın. Vaxt nişanı dəyişmir.",
+
   profileTitle: "Profil məlumatları",
   accountType: "Hesab növü",
   joined: "Qeydiyyat tarixi",
@@ -42,6 +47,11 @@ az:{
   createFolder: "Qovluq yarat",
 home:'İcmal',lectures:'Mühazirələr',courses:'Fənlər',new:'Yeni mühazirə',settings:'Hesab',logout:'Çıxış',welcome:'Xoş gəlmisiniz',intro:'Mühazirələrinizi bilik materialına çevirin.',studentIntro:'Paylaşılan mühazirələri oxuyun və sonra baxmaq üçün yadda saxlayın.',reviewIntro:'Sizə təyin olunan mühazirələri qiymətləndirin.',total:'Mühazirələr',ready:'Hazır mühazirələr',processing:'Emal olunur',shared:'Paylaşılan',recent:'Son mühazirələr',empty:'Hələ mühazirə yoxdur',search:'Mühazirə axtar...',login:'Daxil ol',register:'Qeydiyyat',email:'E-poçt',password:'Şifrə',name:'Ad və soyad',teacher:'Müəllim',student:'Tələbə',reviewer:'Qiymətləndirici',admin:'Admin',invite:'Müəllim dəvət kodu',upload:'Fayl yüklə',title:'Mühazirənin adı',subject:'Fənn',language:'Danışıq dili',syllabus:'Sillabus və dərs planı',references:'Elmi istinadlar',consent:'Səs və videonun emalı üçün lazımi icazəm var.',select:'Faylı seçin',limit:'Maksimum 5 GB • 90 dəqiqə',start:'Yüklə və analiz et',notes:'Mühazirə',evaluation:'Qiymətləndirmə',raw:'Transkript',export:'İxrac',share:'Paylaş',unshare:'Paylaşımı dayandır',save:'Yadda saxla',edit:'Redaktə et',back:'Geri',join:'Paylaşıma qoşul',link:'Paylaşım linki və ya kod',open:'Aç',create:'Yarat',status:'Vəziyyət',retry:'Yenidən emal',delete:'Sil',unknown:'Qiymətləndirilməyib',cancel:'Ləğv et'},
 en:{
+  sectionTitle: "Section title",
+  sectionText: "Lecture text",
+  preview: "Preview",
+  formulaTip: "Keep display equations between $$ markers. The timestamp stays unchanged.",
+
   profileTitle: "Profile information",
   accountType: "Account type",
   joined: "Joined",
@@ -84,6 +94,11 @@ en:{
   createFolder: "Create folder",
 home:'Overview',lectures:'Lectures',courses:'Courses',new:'New lecture',settings:'Account',logout:'Sign out',welcome:'Welcome',intro:'Turn lectures into lasting learning materials.',studentIntro:'Read lectures shared by your teachers.',reviewIntro:'Review lectures assigned to you.',total:'Lectures',ready:'Ready lectures',processing:'Processing',shared:'Shared',recent:'Recent lectures',empty:'No lectures yet',search:'Search lectures...',login:'Sign in',register:'Register',email:'Email',password:'Password',name:'Full name',teacher:'Teacher',student:'Student',reviewer:'Reviewer',admin:'Admin',invite:'Teacher invitation code',upload:'Upload file',title:'Lecture title',subject:'Subject',language:'Spoken language',syllabus:'Syllabus and lesson plan',references:'Scientific references',consent:'I have the necessary permission to process this recording.',select:'Choose a file',limit:'Maximum 5 GB • 90 minutes',start:'Upload and analyze',notes:'Notes',evaluation:'Evaluation',raw:'Transcript',export:'Export',share:'Share',unshare:'Stop sharing',save:'Save',edit:'Edit',back:'Back',join:'Join shared lecture',link:'Share link or token',open:'Open',create:'Create',status:'Status',retry:'Retry',delete:'Delete',unknown:'Not assessed',cancel:'Cancel'},
 ru:{
+  sectionTitle: "Заголовок раздела",
+  sectionText: "Текст лекции",
+  preview: "Предпросмотр",
+  formulaTip: "Оставьте формулы между знаками $$. Время раздела не изменится.",
+
   profileTitle: "Данные профиля",
   accountType: "Тип аккаунта",
   joined: "Дата регистрации",

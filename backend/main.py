@@ -252,6 +252,8 @@ def detail(id:str,u=Depends(user)):
         if edited:
             ret["transcript"]={"blocks":transcript.readable_blocks(load(edited["blocks"],[])),"done":edited["done"],
                                "total":edited["total"],"retry":bool(edited["retry_at"])}
+            if ret["owned"] and u["role"]=="teacher":
+                ret["transcript"]["revision"]=digest(edited["blocks"])
         if u["role"]=="student":
             ret["saved"]=bool(c.execute("SELECT saved FROM access WHERE lecture_id=? AND user_id=?",(id,u["id"])).fetchone()[0])
         else:
@@ -342,6 +344,31 @@ def image(id:str,name:str,u=Depends(user)):
     path=cfg.MEDIA/id/"visuals"/name
     if not path.exists():error(404,"Görüntü tapılmadı.")
     return FileResponse(path,media_type="image/jpeg")
+class TranscriptEdit(BaseModel):
+    revision:str=Field(min_length=1,max_length=128)
+    index:int=Field(ge=0)
+    topic:str=Field(max_length=500)
+    text:str=Field(min_length=1,max_length=100000)
+
+
+@app.patch("/api/lectures/{id}/transcript")
+def edit_transcript(id:str,body:TranscriptEdit,u=Depends(teacher)):
+    with db(True) as c:
+        r=get_row(c,id,u,"owner")
+        doc=c.execute("SELECT * FROM transcripts WHERE lecture_id=?",(id,)).fetchone()
+        if not doc or doc["done"]!=doc["total"] or r["status"]!="ready":
+            error(409,"Mühazirə hələ hazır deyil.")
+        if digest(doc["blocks"])!=body.revision:
+            error(409,"Mətn dəyişib. Düzəlişinizi kopyalayın və səhifəni yeniləyin.")
+        blocks=transcript.readable_blocks(load(doc["blocks"],[]))
+        if body.index>=len(blocks) or not body.text.strip():error(422,"Bölməni yoxlayın.")
+        blocks[body.index].update(topic=body.topic.strip(),text=body.text.strip(),manual=True)
+        encoded=dump(blocks)
+        c.execute("UPDATE transcripts SET blocks=? WHERE lecture_id=?",(encoded,id))
+        audit(c,u["id"],"transcript_edit",id)
+    return {"revision":digest(encoded),"block":blocks[body.index]}
+
+
 class NoteEdit(BaseModel): sections:list[dict]=Field(max_length=500)
 @app.put("/api/lectures/{id}/notes")
 def edit_notes(id:str,b:NoteEdit,u=Depends(teacher)):
@@ -488,7 +515,7 @@ def report(id:str,u=Depends(user)):
     ai=summary(ev["scores"])
     points=ai["points"]; possible=ai["possible"]
     rating=f"İlkin qiymət {int(points*100/possible+.5)}/100 ({points}/{possible} bal)" if possible else "Bal üçün sübut kifayət deyil"
-    out=[f"Rubrika: {ev['version']}",f"Dərs: {r['title']}",f"Fənn: {r['subject']}",f"Məlumat: {dump(load(r['metadata'],{}))}","AI təklifi — insan təsdiqi olmadan rəsmi qiymət deyil.",f"Təsdiq: {'Bəli' if ev['approved'] else 'Xeyr'}",rating]
+    out=[f"Rubrika: {ev['version']}",f"Dərs: {r['title']}",f"Fənn: {r['subject']}","AI təklifi — insan təsdiqi olmadan rəsmi qiymət deyil.",f"Təsdiq: {'Bəli' if ev['approved'] else 'Xeyr'}",rating]
     if r["syllabus"]:out+=["","Sillabus müqayisəsi",*[f"{x['element']}: {x['planned']} | Faktiki: {x['actual']} | {x['match']}" for x in ev.get("comparison",[])]]
     for s in ev["scores"]:
         c=BY_ID[s["id"]];out.extend(["",f"{s['id']} {c['title']} (maks. {c['max']})",f"AI: {s['score'] if s['score'] is not None else '—'} | Ekspert: {s['review_score'] if s['review_score'] is not None else '—'}",s["reason"],s["review_note"],*[f"{e['time']:.1f}s: {e['text']}" for e in s["evidence"]]])
