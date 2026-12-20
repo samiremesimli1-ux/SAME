@@ -58,6 +58,22 @@ class Integration(unittest.TestCase):
             lid=post("/lectures",body).json()["id"]
             path="/api/lectures/"+lid
             self.assertEqual(t.get(path).json()["syllabus"],"Törəmə funksiya")
+            from backend.pipeline import label_lecture
+            auto=post("/lectures",dict(filename="Analiz 231B.wav",kind="audio",size=100,consent=True)).json()["id"]
+            with db() as c:
+                row=dict(c.execute("SELECT * FROM lectures WHERE id=?",(auto,)).fetchone())
+            with patch("backend.pipeline.chat",return_value=dict(title="Törəmə funksiya",subject="Analiz",alternatives=["Elektrik sahəsi"])):
+                label_lecture(row,[dict(text="Elektrik sahəsi və onun intensivliyi")])
+            self.assertEqual(row["title"],"Elektrik sahəsi")
+            self.assertIsNone(row["course_id"])
+            unique=post("/courses",{"name":"Fizika"}).json()["id"]
+            change=dict(title="Elektrik sahəsi",subject="Fizika",course_id=unique)
+            self.assertEqual(t.patch(path+"/labels",headers=H,json=change).status_code,200)
+            change["course_id"]=""
+            self.assertEqual(t.patch(path+"/labels",headers=H,json=change).status_code,200)
+            self.assertIsNone(t.get(path).json()["course_id"])
+            change.update(subject="Analiz",course_id=two)
+            self.assertEqual(t.patch(path+"/labels",headers=H,json=change).status_code,200)
             with db(True) as c:
                 c.execute("UPDATE lectures SET status='ready',expires_at=? WHERE id=?",(now()-1,lid))
                 c.execute("INSERT INTO transcripts VALUES(?,?,?,?,0)",(lid,dump([dict(start=1,topic="Test",text="Dərs")]),1,1))

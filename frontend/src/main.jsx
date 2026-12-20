@@ -135,7 +135,7 @@ async function getDuration(file){return new Promise((resolve,reject)=>{const el=
 function Upload({t,courses,open,u,existing}){const [file,setFile]=useState(null),[kind,setKind]=useState(existing?.kind||'video'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[pct,setPct]=useState(existing?Math.floor(existing.received/existing.size*100):0),[id,setId]=useState(existing?.id||''),[drag,setDrag]=useState(false);const ctl=useRef(null)
  async function pick(f){if(!f||busy)return;setErr('');if(id&&file&&(file.name!==f.name||file.size!==f.size)){setErr('Davam etmək üçün eyni faylı seçin.');return}setFile(null);if(f.size>5e9||!f.size){setErr('Fayl 5 GB-dan kiçik və boş olmamalıdır.');return}if(existing&&(f.size!==existing.size||f.name!==existing.filename)){setErr('Eyni orijinal faylı seçin.');return}const d=await getDuration(f);if(d!==null&&d>5400){setErr('Maksimum 90 dəqiqə.');return}setFile(f);if(!existing)setKind(f.type.startsWith('audio')?'audio':'video')}
 
- async function start(e){e.preventDefault();if(!file){setErr('Fayl seçin.');return}setBusy(true);setErr('');ctl.current=new AbortController();let ident=id;try{let received=0,chunk=8*1024*1024;if(!ident){const result=await api('/lectures','POST',{filename:file.name,course_id:new FormData(e.currentTarget).get('course_id')||null,kind,size:file.size,lang:'auto',consent:true,metadata:{timed:new FormData(e.currentTarget).get('timed')!=='no'}});ident=result.id;setId(ident);chunk=result.chunk_size}else{const r=await api('/lectures/'+ident);received=r.received;if(r.size!==file.size||r.filename!==file.name)throw new Error('Eyni faylı seçin.')}
+ async function start(e){e.preventDefault();if(!file){setErr('Fayl seçin.');return}setBusy(true);setErr('');ctl.current=new AbortController();let ident=id;try{let received=0,chunk=8*1024*1024;if(!ident){const result=await api('/lectures','POST',{filename:file.name,title:new FormData(e.currentTarget).get('title')?.trim()||'',course_id:new FormData(e.currentTarget).get('course_id')||null,kind,size:file.size,lang:new FormData(e.currentTarget).get('lang')||'auto',consent:true,metadata:{timed:new FormData(e.currentTarget).get('timed')!=='no'}});ident=result.id;setId(ident);chunk=result.chunk_size}else{const r=await api('/lectures/'+ident);received=r.received;if(r.size!==file.size||r.filename!==file.name)throw new Error('Eyni faylı seçin.')}
  while(received<file.size){const part=file.slice(received,Math.min(received+chunk,file.size));const r=await api('/lectures/'+ident+'/chunk?offset='+received,'PUT',part,ctl.current.signal);received=r.received;setPct(Math.floor(received/file.size*100))}await api('/lectures/'+ident+'/complete','POST');open(ident)}catch(x){setErr(x.name==='AbortError'?'Yükləmə dayandırıldı. Eyni faylla davam edə bilərsiniz.':x.message)}finally{setBusy(false)}}
  return <form className="card form-card quick-upload" onSubmit={start}>
  <label className={'dropzone '+(drag?'drag':'')} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);pick(e.dataTransfer.files[0])}}>
@@ -144,8 +144,13 @@ function Upload({t,courses,open,u,existing}){const [file,setFile]=useState(null)
  <span>{file?human(file.size):'Faylı bura da ata bilərsiniz · 5 GB-a və 90 dəqiqəyə qədər'}</span></label>
  {err&&<div className="notice error" role="alert">{err}</div>}
  {(busy||pct>0)&&<><div className="progress"><div style={{width:pct+'%'}}/></div><span aria-live="polite">{pct}% yüklənib</span></>}
- {!existing&&<label>{t('courseGroup')}<select name="course_id" disabled={busy}><option value="">AI mövzu və sillabusa görə seçsin</option>{courses.map(c=><option key={c.id} value={c.id}>{folderLabel(c)}</option>)}</select></label>}
- <p>Dərsin adını AI seçir. Emaldan sonra video, audio və kadrlar 24 saat saxlanılır. Mühazirə və qiymətləndirmə saxlanılır. Yarımçıq yükləmələr 24 saat sonra silinir.</p>
+ {!existing&&<label>{t('title')}<input name="title" maxLength={200} disabled={busy||!!id} placeholder={t('autoTitle')}/></label>}
+ {!existing&&<label>{t('courseGroup')}<select name="course_id" disabled={busy}><option value="">{t('autoFolder')}</option>{courses.map(c=><option key={c.id} value={c.id}>{folderLabel(c)}</option>)}</select></label>}
+ <p>Emaldan sonra video, audio və kadrlar 24 saat saxlanılır. Mühazirə və qiymətləndirmə saxlanılır. Yarımçıq yükləmələr 24 saat sonra silinir.</p>
+ {!existing&&<label>{t('language')}<select name="lang" defaultValue="auto" disabled={busy||!!id}>
+   <option value="auto">{t('autoSpeech')}</option><option value="az">Azərbaycan dili</option>
+   <option value="tr">Türkçe</option><option value="en">English</option><option value="ru">Русский</option>
+ </select></label>}
  {!existing&&<fieldset className="time-choice"><legend>Mühazirənin görünüşü</legend><label><input type="radio" name="timed" value="yes" defaultChecked disabled={busy}/>Vaxtlı</label><label><input type="radio" name="timed" value="no" disabled={busy}/>Vaxtsız</label></fieldset>}
  <button className="primary" disabled={busy||!file}><Sparkles size={18}/>{busy?'Yüklənir…':id?'Emala davam et':'Emal et'}</button>
  {busy&&<button type="button" className="secondary" onClick={()=>ctl.current?.abort()}>Dayandır</button>}
@@ -185,6 +190,9 @@ function Transcript({r,t,student=false,onSaved}){
    }catch(e){setError(e.message)}
    finally{setBusy(false)}
  }
+ const [mode,setMode]=useState('speech')
+ const hasSpeech=!student&&!!r.raw?.length
+ const speech=hasSpeech&&mode==='speech'
  const [timed,setTimed]=useState(r.timed!==false)
  const player=useRef(null)
  const doc=r.transcript, blocks=doc?.blocks||[], complete=doc&&doc.done===doc.total
@@ -195,14 +203,34 @@ function Transcript({r,t,student=false,onSaved}){
  }
  const Player=r.kind==='video'?'video':'audio'
  return <section className="reading">
-   <div className="reading-head"><h2>Mühazirə</h2>
+    {hasSpeech&&<div className="time-switch">
+     <button type="button" aria-pressed={speech} disabled={!!draft} onClick={()=>setMode('speech')}>{t('raw')}</button>
+     <button type="button" aria-pressed={!speech} onClick={()=>setMode('notes')}>{t('aiNotes')}</button>
+   </div>}
+   <div className="reading-head"><h2>{speech?t('raw'):t('notes')}</h2>
      <div className="actions"><div className="time-switch">{[true,false].map(v=><button key={String(v)} aria-pressed={timed===v} onClick={()=>setTimed(v)}>{v?'Vaxtlı':'Vaxtsız'}</button>)}</div>
-     {!student&&blocks.length>0&&<details className="export"><summary><Download size={17}/>Yüklə</summary><div>{[['pdf','PDF'],['txt','TXT'],['docx','Word (.docx)']].map(([f,label])=><a key={f} href={'/api/lectures/'+r.id+'/export/'+f+'?timed='+timed}>{label}</a>)}</div></details>}</div>
+     {speech&&<button type="button" className="secondary" onClick={()=>{
+       const text=r.raw.map(s=>(timed?time(s.start)+' ':'')+s.text).join(timed?'\n':' ')
+       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+       const link=document.createElement('a')
+       link.href=url;link.download='transcript-'+r.id+'.txt';link.click()
+       setTimeout(()=>URL.revokeObjectURL(url),1000)
+     }}><Download size={17}/> TXT</button>}
+     {!speech&&!student&&blocks.length>0&&<details className="export"><summary><Download size={17}/>Yüklə</summary><div>{[['pdf','PDF'],['txt','TXT'],['docx','Word (.docx)']].map(([f,label])=><a key={f} href={'/api/lectures/'+r.id+'/export/'+f+'?timed='+timed}>{label}</a>)}</div></details>}</div>
    </div>
-   {!complete&&<p className="muted" role="status">{doc?.retry?'AI redaktəsi yenidən sınanacaq.':'AI mətni redaktə edir…'} {doc&&Math.floor(100*doc.done/doc.total)+'%'}</p>}
-   {complete&&!blocks.length&&<p>Aydın dərs məzmunu aşkarlanmadı.</p>}
+   {!speech&&!complete&&<p className="muted" role="status">{doc?.retry?'AI redaktəsi yenidən sınanacaq.':'AI mətni redaktə edir…'} {doc&&Math.floor(100*doc.done/doc.total)+'%'}</p>}
+   {!speech&&complete&&!blocks.length&&<p>Aydın dərs məzmunu aşkarlanmadı.</p>}
    {!student&&!r.media_deleted&&<details className="source-player"><summary>Orijinal yazı</summary><Player ref={player} controls preload="none" src={'/api/lectures/'+r.id+'/media'}/></details>}
-   {blocks.map((b,i)=><article key={b.start}>
+   {speech?<div className="speech-text">
+     <p className="muted">{t('speechHint')} {timed&&!r.media_deleted&&t('listenHint')}</p>
+     {r.raw.map((segment,i)=><React.Fragment key={segment.id||i}>
+       {timed&&(r.media_deleted?<span>{time(segment.start)} </span>:<button type="button" onClick={()=>{
+         player.current.closest('details').open=true
+         seek(segment.start)
+       }}>{time(segment.start)}</button>)}
+       {segment.text}{' '}{timed&&<br/>}
+     </React.Fragment>)}
+   </div>:blocks.map((b,i)=><article key={b.start}>
      <header>{timed&&(student||r.media_deleted?<span>{time(b.start)}</span>:<button type="button" onClick={()=>{player.current.closest('details').open=true;seek(b.start)}} aria-label={time(b.start)+' anından dinlə'}>{time(b.start)}</button>)}<h3>{b.topic}</h3>
       {saved===i&&<small role="status">{t('savedLabel')}</small>}
       {!student&&r.owned&&complete&&doc.revision&&onSaved&&!draft&&

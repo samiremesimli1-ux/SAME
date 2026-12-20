@@ -250,9 +250,6 @@ def rename(id:str,b:Labels,u=Depends(teacher)):
         meta["auto_labels"]=False
         folder=c.execute("SELECT * FROM courses WHERE id=? AND owner=?",(b.course_id,u["id"])).fetchone()
         if b.course_id and not folder:error(403,"Qovluq tapılmadı.")
-        if not folder:
-            matches=c.execute("SELECT * FROM courses WHERE owner=? AND name=?",(u["id"],subject)).fetchall()
-            if len(matches)==1:folder=matches[0]
         if folder:subject=folder["name"]
         meta["group_name"]=folder["group_name"] if folder else ""
         cid=folder["id"] if folder else None

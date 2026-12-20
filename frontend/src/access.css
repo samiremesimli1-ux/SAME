@@ -329,3 +329,7 @@ html[data-theme=dark] .stages .done svg{color:#90d9c3}
 .header-right button.avatar:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:2px}
 .profile dd,.profile h1{overflow-wrap:anywhere}
 .profile [role=alert]{color:var(--danger,#cf4141)}
+
+.speech-text{line-height:1.95;overflow-wrap:anywhere}
+.speech-text button{background:var(--soft);color:inherit;font-variant-numeric:tabular-nums;border:0;border-radius:6px;margin:3px 10px 3px 0;padding:4px 8px;cursor:pointer}
+.speech-text button:hover{text-decoration:underline}
